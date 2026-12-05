@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahyatri — Puneri Metro &amp; City Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #12100e;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(234, 88, 12, 0.14), transparent 45%),
+                 radial-gradient(circle at 85% 90%, rgba(217, 119, 6, 0.1), transparent 45%);
+      --card: rgba(28, 25, 23, 0.88);
+      --card-inner: rgba(18, 16, 14, 0.72);
+      --text: #faf7f2;
+      --muted: #a8a29e;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.15);
+      --accent-hover: #c2410c;
+      --saffron: #fb923c;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(251, 146, 60, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: clamp(16px, 2.5vw, 32px) clamp(12px, 2.5vw, 28px) 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: min(1320px, 96vw);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .hero-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--saffron);
+      background: var(--accent-soft);
+      border: 1px solid rgba(251, 146, 60, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .wordmark {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .wordmark span {
+      color: var(--saffron);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.96rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 18px;
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      background: rgba(234, 88, 12, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .chip.active {
+      border-color: var(--saffron);
+      background: var(--accent-soft);
+      color: #fed7aa;
+      font-weight: 600;
+    }
+
+    .starters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .starter-btn {
+      text-align: left;
+      background: var(--card-inner);
+      color: #e7e5e4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .starter-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(234, 88, 12, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .chat-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 98px;
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      transition: border-color 0.18s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--saffron);
+    }
+
+    .input-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .action-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .media-btn {
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .media-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(234, 88, 12, 0.12);
+    }
+
+    .media-btn.listening {
+      border-color: var(--saffron);
+      background: var(--accent-soft);
+      color: #fed7aa;
+    }
+
+    .image-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .image-preview-bar.visible {
+      display: flex;
+    }
+
+    .image-preview-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .image-preview-info img {
+      width: 42px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .image-preview-name {
+      font-size: 0.82rem;
+      color: #fed7aa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-context {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .active-context strong {
+      color: var(--saffron);
+      font-weight: 600;
+    }
+
+    button.send-btn {
+      background: linear-gradient(135deg, #ea580c, #d97706);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.send-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button.send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .response-wrapper {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .response-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .response-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .response-card {
+      padding: 18px;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      color: #f5f5f4;
+    }
+
+    .response-card h1,
+    .response-card h2,
+    .response-card h3,
+    .response-card h4 {
+      color: var(--saffron);
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .response-card h1:first-child,
+    .response-card h2:first-child,
+    .response-card h3:first-child,
+    .response-card p:first-child {
+      margin-top: 0;
+    }
+
+    .response-card p {
+      margin-bottom: 10px;
+    }
+
+    .response-card ul,
+    .response-card ol {
+      margin: 6px 0 12px 20px;
+    }
+
+    .response-card li {
+      margin-bottom: 5px;
+    }
+
+    .response-card strong {
+      color: #fed7aa;
+      font-weight: 600;
+    }
+
+    .response-card code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    .skeleton {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .skeleton-line {
+      height: 13px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(251,146,60,0.14) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    .skeleton-line.short { width: 45%; }
+    .skeleton-line.medium { width: 78%; }
+    .skeleton-line.long { width: 96%; }
+
+    .practice-card-section {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .practice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .practice-header h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .practice-header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .practice-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .phrase-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .phrase-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .phrase-en {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .phrase-mr-roman {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fed7aa;
+      margin-top: 2px;
+    }
+
+    .phrase-mr-dev {
+      font-size: 0.86rem;
+      color: #d6d3d1;
+      margin-top: 2px;
+    }
+
+    .phrase-speak-btn {
+      align-self: flex-start;
+      background: rgba(234, 88, 12, 0.14);
+      color: var(--saffron);
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .phrase-speak-btn:hover {
+      background: rgba(234, 88, 12, 0.25);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+        gap: 22px;
+      }
+
+      .practice-card-section {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+      }
+
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 1360px) {
+      .practice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-card,
+      .chat-box,
+      .practice-card-section {
+        padding: 16px;
+        border-radius: 16px;
+      }
+      .wordmark {
+        font-size: 1.75rem;
+      }
+      .starters,
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+      .input-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      button.send-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="main-column">
+      <header class="hero-card">
+      <div class="top-badge">Puneri Metro &amp; City Companion</div>
+      <h1 class="wordmark">Sah<span>yatri</span></h1>
+      <p class="subtitle">Your insider Pune newcomer concierge — metro lines, neighborhoods, Marathi phrases, food &amp; local survival tips.</p>
+
+      <div class="section-label">Choose a Pune Scenario</div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip active" data-tag="Puneri Metro & Last-Mile">Puneri Metro &amp; Last-Mile</button>
+        <button type="button" class="chip" data-tag="IT Parks & PG/Flat Hunt">IT Parks &amp; PG/Flat Hunt</button>
+        <button type="button" class="chip" data-tag="Marathi & Puneri Etiquette">Marathi &amp; Puneri Etiquette</button>
+        <button type="button" class="chip" data-tag="Misal, Irani Cafes & Budget">Misal, Irani Cafes &amp; Budget</button>
+        <button type="button" class="chip" data-tag="Emergency, Hospitals & Safety">Emergency, Hospitals &amp; Safety</button>
+        <button type="button" class="chip" data-tag="Weekend & Monsoons">Weekend &amp; Monsoons</button>
+      </div>
+
+      <div class="section-label">Quick Starter Scenarios</div>
+      <div class="starters" id="starters">
+        <button type="button" class="starter-btn" data-tag="Puneri Metro & Last-Mile">I just landed at Pune Junction / Airport — how do I reach Hinjawadi via Metro?</button>
+        <button type="button" class="starter-btn" data-tag="IT Parks & PG/Flat Hunt">Best areas to rent a 1BHK/PG near Kharadi or Magarpatta under ₹18k?</button>
+        <button type="button" class="starter-btn" data-tag="Marathi & Puneri Etiquette">Teach me 6 essential Marathi phrases for auto drivers &amp; local markets</button>
+        <button type="button" class="starter-btn" data-tag="Misal, Irani Cafes & Budget">Plan a ₹500 Sunday food &amp; heritage walk around Camp and Sadashiv Peth</button>
+      </div>
+    </header>
+
+    <main class="chat-box">
+      <textarea id="promptInput" placeholder="Ask Sahyatri anything... or snap a Marathi signboard, menu, or PG agreement clause to decode."></textarea>
+
+      <div class="image-preview-bar" id="imagePreviewBar">
+        <div class="image-preview-info">
+          <img id="imagePreviewThumb" alt="Uploaded preview" />
+          <span class="image-preview-name" id="imagePreviewName"></span>
+        </div>
+        <button type="button" class="tool-btn" id="removeImageBtn">Remove</button>
+      </div>
+
+      <div class="input-actions">
+        <div class="action-left">
+          <input type="file" id="imageInput" accept="image/*" capture="environment" hidden />
+          <button type="button" class="media-btn" id="snapBtn">Snap &amp; Decode</button>
+          <button type="button" class="media-btn" id="micBtn">Speak</button>
+          <div class="active-context">Mode: <strong id="activeTagLabel">Puneri Metro &amp; Last-Mile</strong></div>
+        </div>
+        <button type="button" class="send-btn" id="askBtn">Ask Sahyatri</button>
+      </div>
+
+      <div class="response-wrapper">
+        <div class="response-toolbar">
+          <span class="response-title">Sahyatri Guide</span>
+          <div class="toolbar-btns">
+            <button type="button" class="tool-btn" id="listenBtn">Listen</button>
+            <button type="button" class="tool-btn" id="copyBtn">Copy Guide</button>
+            <button type="button" class="tool-btn" id="clearBtn">Clear</button>
+          </div>
+        </div>
+        <div class="response-card" id="responseBox">
+          <p>Pick a Pune scenario above, snap a photo, or ask your own question to get instant, structured local guidance.</p>
+        </div>
+      </div>
+    </main>
+    </div>
+
+    <section class="practice-card-section" aria-label="Marathi Practice Cards">
+      <div class="practice-header">
+        <h2>Marathi Practice Cards</h2>
+        <span>Tap any card to hear pronunciation</span>
+      </div>
+      <div class="practice-tabs" id="practiceTabs">
+        <button type="button" class="chip active" data-deck="landlord">Landlord &amp; Flat</button>
+        <button type="button" class="chip" data-deck="commute">Auto &amp; Metro</button>
+        <button type="button" class="chip" data-deck="market">Market &amp; Food</button>
+        <button type="button" class="chip" data-deck="office">Office &amp; IT Park</button>
+        <button type="button" class="chip" data-deck="emergency">Emergency &amp; Hospital</button>
+        <button type="button" class="chip" data-deck="polite">Polite Essentials</button>
+      </div>
+      <div class="practice-grid" id="practiceGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const chips = document.querySelectorAll(".chip");
+    const starters = document.querySelectorAll(".starter-btn");
+    const promptInput = document.getElementById("promptInput");
+    const askBtn = document.getElementById("askBtn");
+    const responseBox = document.getElementById("responseBox");
+    const activeTagLabel = document.getElementById("activeTagLabel");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const listenBtn = document.getElementById("listenBtn");
+    const snapBtn = document.getElementById("snapBtn");
+    const imageInput = document.getElementById("imageInput");
+    const imagePreviewBar = document.getElementById("imagePreviewBar");
+    const imagePreviewThumb = document.getElementById("imagePreviewThumb");
+    const imagePreviewName = document.getElementById("imagePreviewName");
+    const removeImageBtn = document.getElementById("removeImageBtn");
+    const micBtn = document.getElementById("micBtn");
+
+    let selectedTag = "Puneri Metro & Last-Mile";
+    let lastRawReply = "";
+    let selectedImageBase64 = "";
+    let selectedImageMimeType = "";
+
+    function setActiveTag(tag) {
+      selectedTag = tag;
+      activeTagLabel.textContent = tag;
+      chips.forEach((c) => {
+        c.classList.toggle("active", c.dataset.tag === tag);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fallbackMarkdownToHtml(md) {
+      const safe = escapeHtml(md);
+      return safe
+        .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>")
+        .replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>")
+        .replace(/\n{2,}/g, "</p><p>")
+        .replace(/\n/g, "<br />");
+    }
+
+    function renderMarkdown(text) {
+      if (window.marked && typeof window.marked.parse === "function") {
+        window.marked.setOptions({ breaks: true, gfm: true });
+        responseBox.innerHTML = window.marked.parse(text);
+      } else {
+        responseBox.innerHTML = `<p>${fallbackMarkdownToHtml(text)}</p>`;
+      }
+    }
+
+    function showLoadingSkeleton() {
+      responseBox.innerHTML = `
+        <div class="skeleton" aria-label="Loading Sahyatri guide">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line long"></div>
+          <div class="skeleton-line medium"></div>
+          <div class="skeleton-line long"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      `;
+    }
+
+    function clearSelectedImage() {
+      selectedImageBase64 = "";
+      selectedImageMimeType = "";
+      imageInput.value = "";
+      imagePreviewBar.classList.remove("visible");
+      imagePreviewThumb.removeAttribute("src");
+      imagePreviewName.textContent = "";
+    }
+
+    snapBtn.addEventListener("click", () => imageInput.click());
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files && imageInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const commaIdx = result.indexOf(",");
+        selectedImageBase64 = commaIdx >= 0 ? result.slice(commaIdx + 1) : result;
+        selectedImageMimeType = file.type || "image/jpeg";
+        imagePreviewThumb.src = result;
+        imagePreviewName.textContent = file.name;
+        imagePreviewBar.classList.add("visible");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeImageBtn.addEventListener("click", clearSelectedImage);
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      micBtn.addEventListener("click", () => {
+        try {
+          micBtn.classList.add("listening");
+          micBtn.textContent = "Listening...";
+          recognition.start();
+        } catch {
+          micBtn.classList.remove("listening");
+          micBtn.textContent = "Speak";
+        }
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        promptInput.value = promptInput.value ? `${promptInput.value.trim()} ${transcript}` : transcript;
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "Speak";
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "Speak";
+      };
+    } else {
+      micBtn.disabled = true;
+      micBtn.title = "Speech recognition is not supported in this browser";
+    }
+
+    listenBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        alert("Text-to-speech is not supported in this browser.");
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        listenBtn.textContent = "Listen";
+        return;
+      }
+      const textToSpeak = responseBox.innerText.trim();
+      if (!textToSpeak) return;
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find((v) => v.lang.toLowerCase().startsWith("mr")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("en-in"));
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.rate = 0.98;
+
+      utterance.onend = () => { listenBtn.textContent = "Listen"; };
+      utterance.onerror = () => { listenBtn.textContent = "Listen"; };
+
+      listenBtn.textContent = "Stop";
+      window.speechSynthesis.speak(utterance);
+    });
+
+    async function submitQuestion() {
+      const prompt = promptInput.value.trim();
+      if (!prompt && !selectedImageBase64) {
+        responseBox.innerHTML = "<p>Please type a question or snap an image first.</p>";
+        return;
+      }
+
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        listenBtn.textContent = "Listen";
+      }
+
+      askBtn.disabled = true;
+      askBtn.textContent = "Asking Sahyatri...";
+      showLoadingSkeleton();
+
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            contextTag: selectedTag,
+            imageBase64: selectedImageBase64 || undefined,
+            imageMimeType: selectedImageMimeType || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          lastRawReply = "";
+          responseBox.innerHTML = `<p><strong>Error:</strong> ${escapeHtml(data.error || "Request failed.")}</p>`;
+        } else {
+          lastRawReply = data.reply || "";
+          renderMarkdown(lastRawReply);
+        }
+      } catch (err) {
+        lastRawReply = "";
+        responseBox.innerHTML = `<p><strong>Network error:</strong> ${escapeHtml(err.message)}</p>`;
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask Sahyatri";
+      }
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => setActiveTag(chip.dataset.tag));
+    });
+
+    starters.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tag) setActiveTag(btn.dataset.tag);
+        promptInput.value = btn.textContent.trim();
+        submitQuestion();
+      });
+    });
+
+    askBtn.addEventListener("click", submitQuestion);
+
+    promptInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        submitQuestion();
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const textToCopy = lastRawReply || responseBox.innerText.trim();
+      if (!textToCopy) return;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Guide"; }, 1600);
+      } catch {
+        copyBtn.textContent = "Copy failed";
+        setTimeout(() => { copyBtn.textContent = "Copy Guide"; }, 1600);
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      promptInput.value = "";
+      lastRawReply = "";
+      clearSelectedImage();
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        listenBtn.textContent = "Listen";
+      }
+      responseBox.innerHTML = "<p>Pick a Pune scenario above, snap a photo, or ask your own question to get instant, structured local guidance.</p>";
+    });
+
+    const PRACTICE_DECKS = {
+      landlord: [
+        { en: "What is the monthly rent and deposit?", roman: "Mahinyacha bhada ani deposit kiti aahe?", dev: "महिन्याचं भाडं आणि डिपॉझिट किती आहे?" },
+        { en: "Is there any brokerage or maintenance charge?", roman: "Brokerage kinva maintenance vegla aahe ka?", dev: "ब्रोकरेज किंवा मेंटेनन्स वेगळा आहे का?" },
+        { en: "Are guests or friends allowed to visit?", roman: "Mitra kinva pahune yeu shaktat ka?", dev: "मित्र किंवा पाहुणे येऊ शकतात का?" },
+        { en: "What is the notice period before leaving?", roman: "Ghar sodnyapurvi kiti divas adhi sangava lagel?", dev: "घर सोडण्यापूर्वी किती दिवस आधी सांगावं लागेल?" }
+      ],
+      commute: [
+        { en: "Will you go by meter?", roman: "Meter pramane chalnar ka?", dev: "मीटरप्रमाणे चालणार का?" },
+        { en: "Please stop at the next metro station.", roman: "Pudhchya metro station la thamba.", dev: "पुढच्या मेट्रो स्टेशनला थांबा." },
+        { en: "How much is the fare to Shivajinagar?", roman: "Shivajinagar paryant kiti bhada hoil?", dev: "शिवाजीनगरपर्यंत किती भाडं होईल?" },
+        { en: "Does this bus go to Hinjawadi?", roman: "Hi bus Hinjawadi la jate ka?", dev: "ही बस हिंजवडीला जाते का?" }
+      ],
+      market: [
+        { en: "Please make it a little less spicy.", roman: "Thoda kami tikhat kara, please.", dev: "थोडं कमी तिखट करा, प्लीज." },
+        { en: "How much for this?", roman: "He kiti la dila?", dev: "हे कितीला दिलं?" },
+        { en: "Do you accept UPI / Google Pay?", roman: "UPI kinva Google Pay chalel ka?", dev: "यूपीआय किंवा गुगल पे चालेल का?" },
+        { en: "Please pack this as a parcel.", roman: "He parcel karun dya.", dev: "हे पार्सल करून द्या." }
+      ],
+      office: [
+        { en: "Where is the nearest bus stop for Phase 2?", roman: "Phase 2 sathi javalcha bus stop kuthe aahe?", dev: "फेज २ साठी जवळचा बस स्टॉप कुठे आहे?" },
+        { en: "Is there shared auto available from here?", roman: "Ithun shared auto bhetel ka?", dev: "इथून शेअर्ड ऑटो भेटेल का?" },
+        { en: "I have a meeting, please drive a bit faster.", roman: "Mazi meeting aahe, thoda lavkar chala.", dev: "माझी मीटिंग आहे, थोडं लवकर चला." },
+        { en: "Where is the visitor parking?", roman: "Visitor parking kuthe aahe?", dev: "व्हिजिटर पार्किंग कुठे आहे?" }
+      ],
+      emergency: [
+        { en: "Please take me to the nearest hospital.", roman: "Krupaya javalchya hospital la ghya.", dev: "कृपया जवळच्या हॉस्पिटलला घ्या." },
+        { en: "I need help, please call the police.", roman: "Mala madat havi aahe, police la phone kara.", dev: "मला मदत हवी आहे, पोलिसला फोन करा." },
+        { en: "Where is the nearest medical store?", roman: "Javalcha medical store kuthe aahe?", dev: "जवळचं मेडिकल स्टोअर कुठे आहे?" },
+        { en: "I am new to Pune and lost my way.", roman: "Mi Punyat navin aahe ani rasta chuklo.", dev: "मी पुण्यात नवीन आहे आणि रस्ता चुकलो." }
+      ],
+      polite: [
+        { en: "Excuse me, can you help me?", roman: "Maaf kara, thodi madat karal ka?", dev: "माफ करा, थोडी मदत कराल का?" },
+        { en: "I don't understand Marathi well, please speak slowly.", roman: "Mala Marathi neet yet nahi, savkash bola.", dev: "मला मराठी नीट येत नाही, सावकाश बोला." },
+        { en: "Thank you very much!", roman: "Khup khup dhanyavaad!", dev: "खूप खूप धन्यवाद!" },
+        { en: "No problem, it's alright.", roman: "Kahi harakat nahi, chalel.", dev: "काही हरकत नाही, चालेल." }
+      ]
+    };
+
+    const practiceTabs = document.getElementById("practiceTabs");
+    const practiceGrid = document.getElementById("practiceGrid");
+
+    function speakMarathiPhrase(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find((v) => v.lang.toLowerCase().startsWith("mr")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("en-in"));
+      if (preferred) utterance.voice = preferred;
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderPracticeDeck(deckKey) {
+      const cards = PRACTICE_DECKS[deckKey] || [];
+      practiceGrid.innerHTML = cards
+        .map(
+          (card, idx) => `
+          <div class="phrase-card">
+            <div>
+              <div class="phrase-en">${escapeHtml(card.en)}</div>
+              <div class="phrase-mr-roman">${escapeHtml(card.roman)}</div>
+              <div class="phrase-mr-dev">${escapeHtml(card.dev)}</div>
+            </div>
+            <button type="button" class="phrase-speak-btn" data-deck="${deckKey}" data-idx="${idx}">Listen</button>
+          </div>
+        `
+        )
+        .join("");
+
+      practiceGrid.querySelectorAll(".phrase-speak-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = PRACTICE_DECKS[btn.dataset.deck][Number(btn.dataset.idx)];
+          speakMarathiPhrase(item.dev);
+        });
+      });
+    }
+
+    practiceTabs.querySelectorAll(".chip").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        practiceTabs.querySelectorAll(".chip").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderPracticeDeck(tab.dataset.deck);
+      });
+    });
+
+    renderPracticeDeck("landlord");
+  </script>
+</body>
+</html>
