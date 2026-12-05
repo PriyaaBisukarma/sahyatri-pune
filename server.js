@@ -64,15 +64,83 @@ app.post("/api/ask", async (req, res) => {
       : composedPrompt;
 
     const response = await ai.models.generateContent({
-      model: "gemini-4-hydrogen",
+      model: "gemini-2.5-flash",
       contents,
-      config: { systemInstruction: SYSTEM_INSTRUCTION },
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        maxOutputTokens: 750,
+      },
     });
 
     return res.json({ reply: response.text || "No response generated. Please try again." });
   } catch (err) {
     console.error("Gemini API error:", err);
     return res.status(500).json({ error: err?.message || "Something went wrong while talking to Gemini." });
+  }
+});
+
+app.post("/api/ask-stream", async (req, res) => {
+  try {
+    const { prompt, contextTag, imageBase64, imageMimeType } = req.body;
+    const hasImage = Boolean(imageBase64 && typeof imageBase64 === "string");
+    const cleanPrompt = prompt && typeof prompt === "string" ? prompt.trim() : "";
+
+    if (!cleanPrompt && !hasImage) {
+      return res.status(400).json({ error: "Please enter a question or upload an image for Sahyatri." });
+    }
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(500).json({ error: "GEMINI_API_KEY is not configured on the server." });
+    }
+
+    const effectivePrompt =
+      cleanPrompt ||
+      "Decode this image for a Pune newcomer: translate any Marathi/Hindi text, explain what it means in plain English, and flag any hidden catches, rules, or costs.";
+
+    const composedPrompt = contextTag
+      ? `[Situation: ${contextTag}] ${effectivePrompt}`
+      : effectivePrompt;
+
+    const contents = hasImage
+      ? [
+          {
+            inlineData: {
+              data: imageBase64,
+              mimeType: imageMimeType || "image/jpeg",
+            },
+          },
+          { text: composedPrompt },
+        ]
+      : composedPrompt;
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+
+    const stream = await ai.models.generateContentStream({
+      model: "gemini-2.5-flash",
+      contents,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        maxOutputTokens: 750,
+      },
+    });
+
+    for await (const chunk of stream) {
+      const text = chunk.text;
+      if (text) {
+        res.write(`data: ${JSON.stringify({ chunk: text })}\n\n`);
+      }
+    }
+
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+  } catch (err) {
+    console.error("Gemini Stream error:", err);
+    if (!res.headersSent) {
+      return res.status(500).json({ error: err?.message || "Something went wrong while talking to Gemini." });
+    }
+    res.write(`data: ${JSON.stringify({ error: err?.message || "Stream interrupted." })}\n\n`);
+    res.end();
   }
 });
 

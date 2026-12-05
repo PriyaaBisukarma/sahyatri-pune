@@ -739,13 +739,29 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const result = String(reader.result || "");
-        const commaIdx = result.indexOf(",");
-        selectedImageBase64 = commaIdx >= 0 ? result.slice(commaIdx + 1) : result;
-        selectedImageMimeType = file.type || "image/jpeg";
-        imagePreviewThumb.src = result;
-        imagePreviewName.textContent = file.name;
-        imagePreviewBar.classList.add("visible");
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          const commaIdx = compressedDataUrl.indexOf(",");
+          selectedImageBase64 = compressedDataUrl.slice(commaIdx + 1);
+          selectedImageMimeType = "image/jpeg";
+          imagePreviewThumb.src = compressedDataUrl;
+          imagePreviewName.textContent = file.name;
+          imagePreviewBar.classList.add("visible");
+        };
+        img.src = String(reader.result || "");
       };
       reader.readAsDataURL(file);
     });
@@ -818,7 +834,9 @@
       window.speechSynthesis.speak(utterance);
     });
 
-    async function submitQuestion() {
+    const CACHE_PREFIX = "sahyatri_cache_v1:";
+
+    async function submitQuestion(useCache = false) {
       const prompt = promptInput.value.trim();
       if (!prompt && !selectedImageBase64) {
         responseBox.innerHTML = "<p>Please type a question or snap an image first.</p>";
@@ -830,12 +848,24 @@
         listenBtn.textContent = "Listen";
       }
 
+      const cacheKey = `${CACHE_PREFIX}${selectedTag}:${prompt}`;
+      if (useCache && !selectedImageBase64) {
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            lastRawReply = cached;
+            renderMarkdown(cached);
+            return;
+          }
+        } catch {}
+      }
+
       askBtn.disabled = true;
       askBtn.textContent = "Asking Sahyatri...";
       showLoadingSkeleton();
 
       try {
-        const res = await fetch("/api/ask", {
+        const res = await fetch("/api/ask-stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -845,13 +875,45 @@
             imageMimeType: selectedImageMimeType || undefined,
           }),
         });
-        const data = await res.json();
+
         if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
           lastRawReply = "";
-          responseBox.innerHTML = `<p><strong>Error:</strong> ${escapeHtml(data.error || "Request failed.")}</p>`;
-        } else {
-          lastRawReply = data.reply || "";
-          renderMarkdown(lastRawReply);
+          responseBox.innerHTML = `<p><strong>Error:</strong> ${escapeHtml(errData.error || "Request failed.")}</p>`;
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = JSON.parse(line.slice(6));
+            if (payload.error) {
+              responseBox.innerHTML = `<p><strong>Error:</strong> ${escapeHtml(payload.error)}</p>`;
+              return;
+            }
+            if (payload.chunk) {
+              fullText += payload.chunk;
+              lastRawReply = fullText;
+              renderMarkdown(fullText);
+            }
+          }
+        }
+
+        if (useCache && fullText && !selectedImageBase64) {
+          try {
+            localStorage.setItem(cacheKey, fullText);
+          } catch {}
         }
       } catch (err) {
         lastRawReply = "";
@@ -870,11 +932,11 @@
       btn.addEventListener("click", () => {
         if (btn.dataset.tag) setActiveTag(btn.dataset.tag);
         promptInput.value = btn.textContent.trim();
-        submitQuestion();
+        submitQuestion(true);
       });
     });
 
-    askBtn.addEventListener("click", submitQuestion);
+    askBtn.addEventListener("click", () => submitQuestion(false));
 
     promptInput.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
